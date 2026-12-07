@@ -1,0 +1,124 @@
+# Maintainer: Kreijstal <lineage-ur>
+pkgname=android-compiler-rt-lineage
+pkgver=23.1.5
+_llvm_major="${pkgver%%.*}"
+pkgrel=1
+pkgdesc='LLVM compiler-rt builtins and libunwind for Android (arm64, armv7a) built with Arch clang against lineage-bionic-sysroot'
+arch=('any')
+url='https://llvm.org/'
+license=('Apache-2.0 WITH LLVM-exception')
+depends=("clang>=${_llvm_major}.0" "clang<$((_llvm_major + 1)).0")
+makedepends=('cmake' 'ninja' 'clang' 'llvm' 'lineage-bionic-sysroot')
+options=('!strip' '!debug' '!lto' 'staticlibs')
+source=("https://github.com/llvm/llvm-project/releases/download/llvmorg-${pkgver}/llvm-project-${pkgver}.src.tar.xz")
+noextract=("llvm-project-${pkgver}.src.tar.xz")
+sha256sums=('fb50b1eac93ddeb3aa8dab4cfe324dff74f4a9c2bdee6160c9e36188f8d06a6e')
+
+prepare() {
+  local top="llvm-project-${pkgver}.src"
+  tar -xf "${srcdir}/llvm-project-${pkgver}.src.tar.xz" \
+    "${top}/cmake" \
+    "${top}/compiler-rt" \
+    "${top}/libunwind" \
+    "${top}/runtimes" \
+    "${top}/llvm/cmake" \
+    "${top}/third-party"
+}
+
+_build_target() {
+  local arch_name="$1"
+  local processor="$2"
+  local clang_triple="$3"
+  local inc_triple="$4"
+  local llvm_src="${srcdir}/llvm-project-${pkgver}.src"
+  local sysroot="${srcdir}/sysroot"
+  ln -sfn /usr/share/android-bionic-sysroot "${sysroot}"
+
+  rm -rf "${srcdir}/build-builtins-${arch_name}" "${srcdir}/build-unwind-${arch_name}"
+
+  cmake -G Ninja -S "${llvm_src}/compiler-rt/lib/builtins" -B "${srcdir}/build-builtins-${arch_name}" \
+    -DCMAKE_SYSTEM_NAME=Android \
+    -DCMAKE_SYSTEM_VERSION=21 \
+    -DCMAKE_SYSTEM_PROCESSOR="${processor}" \
+    -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+    -DCMAKE_C_COMPILER=/usr/bin/clang \
+    -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
+    -DCMAKE_ASM_COMPILER=/usr/bin/clang \
+    -DCMAKE_AR=/usr/bin/llvm-ar \
+    -DCMAKE_RANLIB=/usr/bin/llvm-ranlib \
+    -DCMAKE_NM=/usr/bin/llvm-nm \
+    -DCMAKE_C_COMPILER_TARGET="${clang_triple}21" \
+    -DCMAKE_CXX_COMPILER_TARGET="${clang_triple}21" \
+    -DCMAKE_ASM_COMPILER_TARGET="${clang_triple}21" \
+    -DCMAKE_SYSROOT="${sysroot}" \
+    -DCMAKE_C_FLAGS="-isystem ${sysroot}/usr/include/${inc_triple} -fPIC -ffile-prefix-map=${srcdir}=." \
+    -DCMAKE_CXX_FLAGS="-isystem ${sysroot}/usr/include/${inc_triple} -nostdinc++ -fPIC -ffile-prefix-map=${srcdir}=." \
+    -DCMAKE_ASM_FLAGS="-isystem ${sysroot}/usr/include/${inc_triple} -fPIC -ffile-prefix-map=${srcdir}=." \
+    -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON \
+    -DCOMPILER_RT_OS_DIR=linux \
+    -DCOMPILER_RT_BAREMETAL_BUILD=OFF \
+    -DCMAKE_BUILD_TYPE=Release
+  ninja -C "${srcdir}/build-builtins-${arch_name}"
+
+  cmake -G Ninja -S "${llvm_src}/runtimes" -B "${srcdir}/build-unwind-${arch_name}" \
+    -DLLVM_ENABLE_RUNTIMES=libunwind \
+    -DLLVM_INCLUDE_TESTS=OFF \
+    -DLLVM_INCLUDE_DOCS=OFF \
+    -DLIBUNWIND_INCLUDE_TESTS=OFF \
+    -DCMAKE_SYSTEM_NAME=Android \
+    -DCMAKE_SYSTEM_VERSION=21 \
+    -DCMAKE_SYSTEM_PROCESSOR="${processor}" \
+    -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+    -DCMAKE_C_COMPILER=/usr/bin/clang \
+    -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
+    -DCMAKE_ASM_COMPILER=/usr/bin/clang \
+    -DCMAKE_AR=/usr/bin/llvm-ar \
+    -DCMAKE_RANLIB=/usr/bin/llvm-ranlib \
+    -DCMAKE_NM=/usr/bin/llvm-nm \
+    -DCMAKE_C_COMPILER_TARGET="${clang_triple}21" \
+    -DCMAKE_CXX_COMPILER_TARGET="${clang_triple}21" \
+    -DCMAKE_ASM_COMPILER_TARGET="${clang_triple}21" \
+    -DCMAKE_SYSROOT="${sysroot}" \
+    -DCMAKE_C_FLAGS="-isystem ${sysroot}/usr/include/${inc_triple} -fPIC -ffile-prefix-map=${srcdir}=." \
+    -DCMAKE_CXX_FLAGS="-isystem ${sysroot}/usr/include/${inc_triple} -nostdinc++ -fPIC -ffile-prefix-map=${srcdir}=." \
+    -DCMAKE_ASM_FLAGS="-isystem ${sysroot}/usr/include/${inc_triple} -fPIC -ffile-prefix-map=${srcdir}=." \
+    -DC_SUPPORTS_COMMENT_LIB_PRAGMA=OFF \
+    -DLIBUNWIND_HAS_PTHREAD_LIB=OFF \
+    -DLIBUNWIND_HAS_DL_LIB=OFF \
+    -DLIBUNWIND_ENABLE_SHARED=OFF \
+    -DLIBUNWIND_ENABLE_STATIC=ON \
+    -DLIBUNWIND_USE_COMPILER_RT=ON \
+    -DLIBUNWIND_HIDE_SYMBOLS=ON \
+    -DLIBUNWIND_ENABLE_THREADS=ON \
+    -DCMAKE_BUILD_TYPE=Release
+  ninja -C "${srcdir}/build-unwind-${arch_name}" unwind
+}
+
+build() {
+  unset CFLAGS CXXFLAGS LDFLAGS CPPFLAGS
+  _build_target aarch64 aarch64 aarch64-linux-android aarch64-linux-android
+  _build_target arm armv7-a armv7a-linux-androideabi arm-linux-androideabi
+}
+
+package() {
+  local res_linux="${pkgdir}/usr/lib/clang/${_llvm_major}/lib/linux"
+  install -dm755 "${res_linux}/aarch64" "${res_linux}/arm"
+
+  install -Dm644 \
+    "${srcdir}/build-builtins-aarch64/lib/linux/libclang_rt.builtins-aarch64-android.a" \
+    "${res_linux}/libclang_rt.builtins-aarch64-android.a"
+  install -Dm644 \
+    "${srcdir}/build-builtins-arm/lib/linux/libclang_rt.builtins-arm-android.a" \
+    "${res_linux}/libclang_rt.builtins-arm-android.a"
+
+  install -Dm644 "${srcdir}/build-unwind-aarch64/lib/libunwind.a" "${res_linux}/aarch64/libunwind.a"
+  install -Dm644 "${srcdir}/build-unwind-arm/lib/libunwind.a" "${res_linux}/arm/libunwind.a"
+
+  local atomic_stub='/* The __atomic_* APIs are provided by libclang_rt.builtins-*-android.a. */'
+  printf '%s\n' "${atomic_stub}" > "${res_linux}/aarch64/libatomic.a"
+  printf '%s\n' "${atomic_stub}" > "${res_linux}/arm/libatomic.a"
+
+  install -Dm644 \
+    "${srcdir}/llvm-project-${pkgver}.src/compiler-rt/LICENSE.TXT" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.TXT"
+}

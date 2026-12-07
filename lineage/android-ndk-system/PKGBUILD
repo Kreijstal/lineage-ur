@@ -1,0 +1,43 @@
+# Maintainer: Kreijstal <lineage-ur>
+pkgname=android-ndk-system
+_ndk_commit=3bf85000c46cf214d551b7b810f71959cb647df8
+pkgver=r29.3bf85000
+pkgrel=1
+pkgdesc='Source-built Android NDK layout backed by Arch system clang/lld/llvm/rust, LineageOS Bionic sysroot, and LLVM compiler-rt/libunwind'
+arch=('x86_64')
+url='https://android.googlesource.com/platform/ndk'
+license=('Apache-2.0')
+depends=(
+  'clang'
+  'lld'
+  'llvm'
+  'make'
+  'python'
+  'rust'
+  'rust-src'
+  'lineage-bionic-sysroot'
+  'android-compiler-rt-lineage'
+)
+makedepends=('git' 'python' 'clang' 'lineage-bionic-sysroot')
+provides=('android-ndk=r29')
+options=('!strip' '!debug')
+source=(
+  "ndk::git+https://android.googlesource.com/platform/ndk#commit=${_ndk_commit}"
+  'generate_meta.py'
+)
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+  python3 "${srcdir}/generate_meta.py" \
+    --ndk-src "${srcdir}/ndk" \
+    --sysroot /usr/share/android-bionic-sysroot \
+    --output "${pkgdir}/opt/android-ndk-system" \
+    --runtime-sysroot /usr/share/android-bionic-sysroot \
+    --runtime-ndk-root /opt/android-ndk-system
+
+  install -dm755 "${pkgdir}/opt/android-sdk/ndk"
+  ln -s /opt/android-ndk-system "${pkgdir}/opt/android-sdk/ndk/magisk"
+
+  install -Dm644 "${srcdir}/ndk/NOTICE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/NOTICE"
+}

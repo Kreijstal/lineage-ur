@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "component": "android-compiler-rt-lineage",
+  "status": "experimental",
+  "role": "android_library",
+  "lineage": {
+    "branch": "lineage-23.2",
+    "repository": "https://github.com/llvm/llvm-project",
+    "revision": "llvmorg-23.1.5",
+    "path": "compiler-rt,libunwind"
+  },
+  "upstream": {
+    "repository": "https://github.com/llvm/llvm-project",
+    "revision": "llvmorg-23.1.5"
+  },
+  "build_inputs": {
+    "manifest_sha256": "fb50b1eac93ddeb3aa8dab4cfe324dff74f4a9c2bdee6160c9e36188f8d06a6e",
+    "toolchain": "Arch Linux clang 23.1.5 + cmake + ninja",
+    "configuration_sha256": null,
+    "variants": [
+      "aarch64-linux-android21",
+      "armv7a-linux-androideabi21"
+    ],
+    "dependencies": [
+      "clang",
+      "llvm",
+      "lineage-bionic-sysroot"
+    ]
+  },
+  "integration": {
+    "strategy": "Arch Linux pacman package installed under /usr/lib/clang/23/lib/linux",
+    "source_fallback": true
+  },
+  "patches": [],
+  "licenses": [
+    "Apache-2.0 WITH LLVM-exception"
+  ],
+  "artifacts": [
+    "android-compiler-rt-lineage-23.1.5-1-any.pkg.tar.zst"
+  ],
+  "validation": [
+    "Built libclang_rt.builtins-{aarch64,arm}-android.a and libunwind.a with zero .deplibs sections",
+    "Verified `clang -target aarch64-none-linux-android23 --print-libgcc-file-name` resolves to packaged builtins",
+    "Linked Magisk ARM64 release binaries (static and dynamic) with cross-language LTO"
+  ]
+}

@@ -54,6 +54,16 @@ about 2.4 hours of build-step time per full build; the wall-clock saving hasn't
 been measured.
 Download the [r8q app packages](https://github.com/Kreijstal/lineage-ur/releases/tag/apps-r8q-20261024).
 
+[System-toolchain Android NDK](lineage/android-ndk-system/README.md) packages a
+source-built Android NDK stack for Arch Linux from three recipes:
+[Bionic sysroot](lineage/bionic-sysroot/README.md) (LineageOS 23.2 `m ndk`
+compiled with Arch `clang 23`), [Android compiler-rt & libunwind](lineage/android-compiler-rt/README.md)
+(upstream LLVM 23.1.5), and `android-ndk-system` (AOSP `platform/ndk` scripts
+wired to Arch `clang`, `lld`, `llvm`, `rust`, and `rust-src` sharing
+`libLLVM.so.23.1`). Validated by building and running Magisk ARM64 release
+binaries with cross-language LTO under QEMU.
+Download the [experimental Arch NDK packages](https://github.com/Kreijstal/lineage-ur/releases/tag/android-ndk-system-20261207).
+
 ## Repository layout
 
 | Path | Purpose |

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "component": "android-ndk-system",
+  "status": "experimental",
+  "role": "host_tool",
+  "lineage": {
+    "branch": "ndk-r29-release",
+    "repository": "https://android.googlesource.com/platform/ndk",
+    "revision": "3bf85000c46cf214d551b7b810f71959cb647df8",
+    "path": "build,meta"
+  },
+  "upstream": {
+    "repository": "https://android.googlesource.com/platform/ndk",
+    "revision": "3bf85000c46cf214d551b7b810f71959cb647df8"
+  },
+  "build_inputs": {
+    "manifest_sha256": null,
+    "toolchain": "Arch Linux clang 23.1.5 + lld 23.1.5 + rust 1.100.1 (libLLVM.so.23.1)",
+    "configuration_sha256": null,
+    "variants": [
+      "x86_64-linux host targeting aarch64-linux-android and armv7a-linux-androideabi"
+    ],
+    "dependencies": [
+      "clang",
+      "lld",
+      "llvm",
+      "make",
+      "python",
+      "rust",
+      "rust-src",
+      "lineage-bionic-sysroot",
+      "android-compiler-rt-lineage"
+    ]
+  },
+  "integration": {
+    "strategy": "Arch Linux pacman package at /opt/android-ndk-system with /opt/android-sdk/ndk/magisk symlink",
+    "source_fallback": true
+  },
+  "patches": [],
+  "licenses": [
+    "Apache-2.0"
+  ],
+  "artifacts": [
+    "android-ndk-system-r29.3bf85000-1-x86_64.pkg.tar.zst"
+  ],
+  "validation": [
+    "Built Magisk release ARM64 native suite (magisk, magiskboot, magiskinit, magiskpolicy, libinit-ld.so) with fat cross-language LTO and elf-cleaner",
+    "Verified .comment shows LLD 23.1.5, Arch Linux rust 1:1.100.1-1, and clang version 23.1.5",
+    "Executed magiskboot, magisk -c, and magiskpolicy --help under qemu-aarch64 with Android linker64"
+  ]
+}

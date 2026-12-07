@@ -11,6 +11,14 @@ TARGET_RUNTIME_OUT ?= artifacts/target-libraries-runtime-v2
 TARGET_GRAPHICS_PACKAGES ?= artifacts/target-libraries-r8q-graphics-tracing
 TARGET_GRAPHICS_RUNTIME_OUT ?= artifacts/target-graphics-tracing-runtime
 
+.PHONY: check-android-ndk-system
+check-android-ndk-system:
+	$(PYTHON) -m py_compile lineage/bionic-sysroot/export.py lineage/android-ndk-system/generate_meta.py
+	$(PYTHON) -m json.tool lineage/bionic-sysroot/component.json > /dev/null
+	$(PYTHON) -m json.tool lineage/android-compiler-rt/component.json > /dev/null
+	$(PYTHON) -m json.tool lineage/android-ndk-system/component.json > /dev/null
+	$(PYTHON) -m unittest discover -s tools -p test_android_ndk_system.py -v
+
 .PHONY: check-graphics-tracing
 check-graphics-tracing:
 	$(MAKE) check-target-libraries TARGET_PACKAGES="$(TARGET_GRAPHICS_PACKAGES)" TARGET_RUNTIME_OUT="$(TARGET_GRAPHICS_RUNTIME_OUT)"

@@ -1,0 +1,45 @@
+# Maintainer: Kreijstal <lineage-ur>
+pkgname=lineage-bionic-sysroot
+pkgver=23.2.bp4a
+pkgrel=1
+pkgdesc='Android Bionic NDK sysroot (headers, API stubs, static libc/libm/libdl, CRTs) built from LineageOS source with Arch clang'
+arch=('any')
+url='https://github.com/Kreijstal/lineage-ur'
+license=('Apache-2.0' 'BSD-2-Clause' 'BSD-3-Clause' 'MIT')
+makedepends=('python' 'llvm')
+options=('!strip' '!debug' '!lto' 'staticlibs')
+source=('export.py')
+sha256sums=('SKIP')
+
+_lineage_source="${LINEAGE_SOURCE_ROOT:-}"
+_soong_out="${LINEAGE_SOONG_OUT:-$startdir/../../artifacts/bionic-soong-out}"
+
+build() {
+  local extra_args=()
+  if [[ -n "${_lineage_source}" && -d "${_lineage_source}" ]]; then
+    extra_args+=(--source-root "${_lineage_source}")
+  fi
+  if [[ ! -d "${_soong_out}/soong/ndk/sysroot" ]]; then
+    if [[ -z "${_lineage_source}" || ! -d "${_lineage_source}" ]]; then
+      echo "ERROR: Set LINEAGE_SOURCE_ROOT to a LineageOS 23.2 checkout (or LINEAGE_SOONG_OUT to an existing m ndk output)." >&2
+      return 1
+    fi
+    extra_args+=(--build)
+  fi
+  python3 "${srcdir}/export.py" \
+    --soong-out "${_soong_out}" \
+    --output "${srcdir}/staged-sysroot" \
+    --expected-compiler-prefix "clang version 23." \
+    "${extra_args[@]}"
+}
+
+package() {
+  install -dm755 "${pkgdir}/usr/share/android-bionic-sysroot"
+  cp -a "${srcdir}/staged-sysroot/sysroot/." "${pkgdir}/usr/share/android-bionic-sysroot/"
+  install -Dm644 "${srcdir}/staged-sysroot/manifest.json" \
+    "${pkgdir}/usr/share/android-bionic-sysroot/lineage-ur-manifest.json"
+  if [[ -f "${srcdir}/staged-sysroot/NOTICE" ]]; then
+    install -Dm644 "${srcdir}/staged-sysroot/NOTICE" \
+      "${pkgdir}/usr/share/licenses/${pkgname}/NOTICE"
+  fi
+}

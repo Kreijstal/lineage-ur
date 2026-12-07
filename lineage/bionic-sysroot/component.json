@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "component": "lineage-bionic-sysroot",
+  "status": "experimental",
+  "role": "android_library",
+  "lineage": {
+    "branch": "lineage-23.2",
+    "repository": "https://github.com/LineageOS/android_bionic",
+    "revision": "ff9fe01e7e1e81febaf32b15fa561aec480a112c",
+    "path": "bionic"
+  },
+  "upstream": {
+    "repository": "https://android.googlesource.com/platform/bionic",
+    "revision": "ff9fe01e7e1e81febaf32b15fa561aec480a112c"
+  },
+  "build_inputs": {
+    "manifest_sha256": null,
+    "toolchain": "Arch Linux clang 23.1.5 via Soong LLVM_PREBUILTS_BASE shim",
+    "configuration_sha256": null,
+    "variants": [
+      "aarch64-linux-android (API 21-36)",
+      "arm-linux-androideabi (API 21-36)"
+    ],
+    "dependencies": [
+      "clang",
+      "lld",
+      "llvm",
+      "libc++"
+    ]
+  },
+  "integration": {
+    "strategy": "Arch Linux pacman package installed at /usr/share/android-bionic-sysroot",
+    "source_fallback": true
+  },
+  "patches": [],
+  "licenses": [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "MIT"
+  ],
+  "artifacts": [
+    "lineage-bionic-sysroot-23.2.bp4a-1-any.pkg.tar.zst"
+  ],
+  "validation": [
+    "Soong `m ndk` completed 8252 actions with Arch clang 23.1.5",
+    "Verified `.comment` == `clang version 23.1.5` on libc.a and crtbegin_static.o",
+    "Verified per-API `.note.android.ident` (API 23 -> 0x17) via llvm-readelf",
+    "Used to build android-compiler-rt-lineage and Magisk release ARM64 binaries"
+  ]
+}
